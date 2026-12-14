@@ -19,11 +19,12 @@ namespace CoreEngine
 			{
 				if (m_IsCreated) return;
 
-				glGenBuffers(1, &m_BufferID);
-				m_IsCreated = true;
+				// glGenBuffers(1, &m_BufferID);
+				// m_IsCreated = true;
 			}
 
-			void OpenGLShaderStorageBufferObject::CreaterBuffer(const void* DataArr, const uint32 sizeArr, const uint32 BytesOfData, const ETypeStorageDraw& typeDraw)
+			void OpenGLShaderStorageBufferObject::CreaterBuffer(const void* DataArr, const uint32 sizeArr, const uint32 BytesOfData,
+																const ETypeStorageDraw& typeDraw)
 			{
 				if (m_IsCreated)
 				{
@@ -40,7 +41,8 @@ namespace CoreEngine
 			{
 				glDeleteBuffers(1, &m_BufferID);
 			}
-			bool OpenGLShaderStorageBufferObject::SetData(const int32 beginFillData, const uint32 sizeOfData, const uint32 BytesOfData, const void* data, const bool isBind)
+			bool OpenGLShaderStorageBufferObject::SetData(const int32 beginFillData, const uint32 sizeOfData, const uint32 BytesOfData, const void* data,
+														  const bool isBind)
 			{
 				if (!m_IsCreated) return false;
 
@@ -54,13 +56,12 @@ namespace CoreEngine
 			{
 				glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_BufferID);
 				glBindBufferBase(GL_SHADER_STORAGE_BUFFER, IndexOfBuffer, m_BufferID);
-
 			}
 			void OpenGLShaderStorageBufferObject::UnBind()
 			{
 				glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 			}
 
-		}
-	}
-}
+		} // namespace OpenGL
+	} // namespace Render
+} // namespace CoreEngine

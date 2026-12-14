@@ -298,19 +298,33 @@ namespace Editor
 		float localX = mouse.x - pos.x;
 		float localY = abs(mouse.y - pos.y);
 
-		if (ImGui::IsWindowHovered() && !m_IsMoveCamera && FrameBuffer->ReadPixel(1, localX, localY) > 0)
+		if (ImGui::IsWindowHovered() && !m_IsMoveCamera)
+		{
+			if (LastMousePos.x != localX || LastMousePos.y != localY)
+			{
+				m_HoveredActorId = FrameBuffer->ReadPixel(1, localX, localY);
+
+				LastMousePos.x = localX;
+				LastMousePos.y = localY;
+			}
+		}
+		else
+		{
+			LastMousePos.x = LastMousePos.y = -1.0f;
+			m_HoveredActorId = 0;
+		}
+
+		if (m_HoveredActorId > 0)
 		{
 			CoreEngine::InputDevice::SetCursor(static_cast<GLFWwindow*>(CoreEngine::Application::Get()->GetWindow().GetNativeWindow()), GLFW_CROSSHAIR_CURSOR);
-			// glfwSetInputMode(static_cast<GLFWwindow*>(CoreEngine::Application::Get()->GetWindow().GetNativeWindow()), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 		}
-		else if ((ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_NoMouseCursorChange))
+		else
 		{
 			ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
 		}
 
 		if (m_IsMoveCamera)
 		{
-			// glfwSetInputMode(static_cast<GLFWwindow*>(CoreEngine::Application::Get()->GetWindow().GetNativeWindow()), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 			ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
 			ImGui::SetMouseCursor(ImGuiMouseCursor_None);
 

@@ -64,6 +64,13 @@ namespace CoreEngine::Render
 		{
 			return ETypeCommand::CREATE_VERTEX_BUFFER;
 		}
+
+		void Reset(const DArray<float>& VertexData, PredParams Pred)
+		{
+			Data = VertexData;
+			OutHandle.Invalide();
+			Predicate = Pred;
+		}
 	};
 
 	struct CmdCreateIndexBuffer : public RenderCommand
@@ -89,6 +96,13 @@ namespace CoreEngine::Render
 		virtual ETypeCommand GetType() const override
 		{
 			return ETypeCommand::CREATE_INDEX_BUFFER;
+		}
+
+		void Reset(const DArray<uint32>& IndexData, PredParams Pred)
+		{
+			Data = IndexData;
+			OutHandle.Invalide();
+			Predicate = Pred;
 		}
 	};
 
@@ -120,6 +134,16 @@ namespace CoreEngine::Render
 		{
 			return ETypeCommand::CREATE_VERTEX_ARRAY_OBJECT;
 		}
+
+		void Reset(const RHI::BufferHandle& VBO, const RHI::BufferHandle& IBO, const DArray<Turple<uint32, uint32, uint32, ETypeData, uint32>>& Attribs,
+				   PredParams Pred)
+		{
+			Attributes = Attribs;
+			OutVAO.Invalide();
+			this->IBO = IBO;
+			this->VBO = VBO;
+			Predicate = Pred;
+		}
 	};
 
 	struct CmdCreateTexture2D : public RenderCommand
@@ -129,7 +153,7 @@ namespace CoreEngine::Render
 		ETypeChannel Channel;
 		DArray<uint32> Data;
 
-		StringView Path;
+		StringView Path = nullptr;
 		//
 		// Out
 		RHI::TextureHandle OutHandle;
@@ -160,6 +184,23 @@ namespace CoreEngine::Render
 			}
 			OutHandle = Devise->CreateTexture2D(Width, Height, Channel, Data.data());*/
 		}
+
+		void Reset(const uint32 width, const uint32 height, const ETypeChannel channel, const DArray<uint32>& Indexes, PredParams Pred)
+		{
+			Data = Indexes;
+			OutHandle.Invalide();
+			Predicate = Pred;
+			Path = nullptr;
+			Channel = channel;
+			Width = width;
+			Height = height;
+		}
+
+		void Reset(const StringView& Path, PredParams Pred)
+		{
+			this->Path = Path;
+			Predicate = Pred;
+		}
 	};
 
 	struct CmdCreateShaderProgram : public RenderCommand
@@ -187,6 +228,14 @@ namespace CoreEngine::Render
 		{
 			return ETypeCommand::CREATE_SHADER_PROGRAM;
 		}
+
+		void Reset(const StringView VertexShad, const StringView FragmendShad, PredParams Pred)
+		{
+			VertexShader = VertexShad;
+			FragmentShader = FragmendShad;
+			OutHandle.Invalide();
+			Predicate = Pred;
+		}
 	};
 
 	struct CmdBindShaderProgram : public RenderCommand
@@ -208,6 +257,12 @@ namespace CoreEngine::Render
 		virtual ETypeCommand GetType() const override
 		{
 			return ETypeCommand::BIND_SHADER_PROGRAM;
+		}
+
+		void Reset(const RHI::ShaderHandle& ShadHandle, PredParams Pred)
+		{
+			Handle = ShadHandle;
+			Predicate = Pred;
 		}
 	};
 
@@ -245,6 +300,12 @@ namespace CoreEngine::Render
 		virtual ETypeCommand GetType() const override
 		{
 			return ETypeCommand::ACTIVATION_TEXTURE;
+		}
+
+		void Reset(UniquePtr<ActivateTextureSet> Activations, PredParams Pred)
+		{
+			ActivationSet = std::move(Activations);
+			Predicate = Pred;
 		}
 	};
 

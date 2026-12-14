@@ -35,6 +35,13 @@ namespace CoreEngine::Physic
 		SetRigidHandle(world->GetPhysScene()->CreateRigidBody(CreateShape(), Data.Data));
 	}
 
+	void BodyInstance::UnregistPhysBody()
+	{
+		World* world = GetWorld();
+		world->GetPhysScene()->UnregisterBody(this);
+		RigidHandle.Invalide();
+	}
+
 	void BodyInstance::UpdateSimulation(PhysRigidBody* RigidBody)
 	{
 		const btTransform& transform = RigidBody->GetRigidBody()->getWorldTransform();
@@ -84,6 +91,10 @@ namespace CoreEngine::Physic
 	}
 	void BodyInstance::SetRotation(const FVector& newRotation)
 	{
+		FVector Rotation;
+		Math::DecomposeRotationMatrix(Data.Data.transform, Rotation);
+		if (Rotation == newRotation) return;
+
 		Data.Data.transform = Math::SetMatrixRotation(Data.Data.transform, newRotation);
 		SetFlag(Data.ChangeData, EPhysDirtyData::TRANFORM);
 	}
@@ -94,6 +105,18 @@ namespace CoreEngine::Physic
 
 		Data.Data.mass = Mass;
 		SetFlag(Data.ChangeData, EPhysDirtyData::MASS);
+	}
+
+	void BodyInstance::SetCollisionResponce(const ECollisonChannel channel, const ECollisionResponce NewResponce)
+	{
+		Data.Data.CollisionChannels.emplace_back(UpdatedCollisionChannel{channel, NewResponce});
+		SetFlag(Data.ChangeData, EPhysDirtyData::COLLISION_RESPONCE);
+	}
+
+	void BodyInstance::SetGroupCollision(const ECollisonChannel channel)
+	{
+		Data.Data.GroupCollision = channel;
+		SetFlag(Data.ChangeData, EPhysDirtyData::COLLISION_GROUP);
 	}
 
 	World* BodyInstance::GetWorld() const

@@ -189,6 +189,13 @@ template <class ReturnType> inline ReturnType* Actor::CreateSubObject(CoreEngine
 		obj->SetOuter(this);
 	}
 
+	obj->SetName(Name);
+	if (GetIsRegister())
+	{
+		obj->PreRegisterComponent();
+		obj->NotifyRegisteredComponent();
+	}
+
 	if (Class->IsChildClassOf(SceneComponent::GetStaticClass()))
 	{
 		auto* newClass = reinterpret_cast<SceneComponent*>(obj);
@@ -198,11 +205,10 @@ template <class ReturnType> inline ReturnType* Actor::CreateSubObject(CoreEngine
 			newClass->SetTransform(FTransform(FVector(0.0f), FVector(0.0f), FVector(1.0f)));
 		}
 	}
-	obj->SetName(Name);
-	if (GetIsRegister())
+
+	if (isBeginedPlay)
 	{
-		obj->PreRegisterComponent();
-		obj->NotifyRegisteredComponent();
+		obj->BeginPlay();
 	}
 
 	Components.emplace_back(obj);

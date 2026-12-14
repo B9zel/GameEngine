@@ -72,9 +72,9 @@ namespace CoreEngine
 						if (!Ceil.IsUsed && Ceil.Type == typeid(T))
 						{
 							Ceil.IsUsed = true;
-							Allocator::Destruct(Ceil.Command.get());
 							auto* CorrentCommand = static_cast<T*>(Ceil.Command.get());
-							Allocator::Construct(CorrentCommand, std::forward<Args>(args)...);
+							CorrentCommand->Reset(std::forward<Args>(args)...);
+
 							return CorrentCommand;
 						}
 					}

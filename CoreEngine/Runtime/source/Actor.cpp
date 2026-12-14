@@ -5,6 +5,7 @@
 #include <Runtime/includes/Controller.h>
 #include <Runtime/includes/ActorComponent.h>
 #include <Runtime/includes/BoxCollisionComponent.h>
+#include <Runtime/includes/MeshComponent.h>
 
 Actor::Actor(const CoreEngine::InitializeObject& Initilize) : Object(Initilize), actorUpdate(), RootComponent(nullptr)
 {
@@ -63,7 +64,7 @@ void Actor::UnregisterAllComponents()
 {
 	for (auto* component : Components)
 	{
-		component->UnregisterComponent();
+		component->NotifyUnregisteredComponent();
 	}
 }
 

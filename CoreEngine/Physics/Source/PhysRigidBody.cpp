@@ -3,6 +3,9 @@
 #include <Core/includes/Base.h>
 #include <Math/includes/Matrix.h>
 #include <BulletDynamics/Dynamics/btRigidBody.h>
+#include <Physics/Include/PhysScene.h>
+#include <Core/includes/Engine.h>
+#include <Core/includes/World.h>
 
 namespace CoreEngine::Physic
 {
@@ -13,6 +16,7 @@ namespace CoreEngine::Physic
 		m_CollisionShape = std::move(settings.CollisionShape);
 
 		SetSettings(settings.Data);
+		m_RigidBody->setUserPointer(this);
 	}
 
 	void PhysRigidBody::SetSettings(const PhysDataSettings& data)
@@ -47,7 +51,7 @@ namespace CoreEngine::Physic
 		GetRigidBody()->updateInertiaTensor();
 		if (Mass > 0.0f)
 		{
-			GetRigidBody()->activate(true);
+			Activate(true);
 		}
 	}
 
@@ -57,6 +61,7 @@ namespace CoreEngine::Physic
 		bulletTransform.setFromOpenGLMatrix(Math::GetValuePtr(transform));
 		GetRigidBody()->setWorldTransform(bulletTransform);
 	}
+
 	void PhysRigidBody::SetVelocity(const FVector velocity)
 	{
 		GetRigidBody()->setLinearVelocity(btVector3(velocity.GetX(), velocity.GetY(), velocity.GetZ()));
@@ -96,7 +101,37 @@ namespace CoreEngine::Physic
 			GetRigidBody()->setActivationState(DISABLE_DEACTIVATION);
 		}
 
-		GetRigidBody()->activate(true);
+		Activate(true);
+	}
+
+	void PhysRigidBody::SetCollisionResponce(const ECollisonChannel channel, const ECollisionResponce newResponce)
+	{
+		if (btBroadphaseProxy* Proxy = GetRigidBody()->getBroadphaseHandle())
+		{
+			Proxy->m_collisionFilterMask = MakeCollisionMask(Proxy->m_collisionFilterMask, channel, newResponce);
+		}
+
+		Responses[channel] = newResponce;
+	}
+
+	void PhysRigidBody::Activate(const bool ForceActivate)
+	{
+		GetRigidBody()->activate(ForceActivate);
+	}
+
+	int32 PhysRigidBody::MakeCollisionMask(const int32 SourceMask, const ECollisonChannel channel, const ECollisionResponce newResponce)
+	{
+		int32 ResMask = SourceMask;
+		if (newResponce == ECollisionResponce::Ignore)
+		{
+			RemoveFlag(ResMask, static_cast<int32>(channel));
+		}
+		else
+		{
+			SetFlag(ResMask, static_cast<int32>(channel));
+		}
+
+		return ResMask;
 	}
 
 	const UniquePtr<btRigidBody>& PhysRigidBody::GetRigidBody() const

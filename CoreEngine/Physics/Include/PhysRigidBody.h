@@ -32,13 +32,19 @@ namespace CoreEngine
 			void SetTransform(const FMatrix4x4 transform);
 			void SetVelocity(const FVector velocity);
 			void SetSimulatePhysics(const bool IsSimulate);
+			void SetCollisionResponce(const ECollisonChannel channel, const ECollisionResponce newResponce);
+			void Activate(const bool ForceActivate = false);
 
-			
+		private:
+
+			int32 MakeCollisionMask(const int32 SourceMask, const ECollisonChannel channel, const ECollisionResponce newResponce);
 
 		private:
 
 			UniquePtr<btRigidBody> m_RigidBody;
 			UniquePtr<btCollisionShape> m_CollisionShape;
+
+			BinaryTreeMap<ECollisonChannel, ECollisionResponce> Responses;
 
 			float m_Mass = 0.0f;
 		};

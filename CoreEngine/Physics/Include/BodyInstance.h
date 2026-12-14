@@ -29,6 +29,7 @@ namespace CoreEngine::Physic
 		virtual UniquePtr<btCollisionShape> CreateShape() = 0;
 		virtual ETypeShape GetTypeShape() const = 0;
 		virtual void RegistPhysBody();
+		virtual void UnregistPhysBody();
 		virtual void UpdateSimulation(PhysRigidBody* RigidBody);
 
 		virtual void SetHalfExtent(const FVector& NewExtent);
@@ -37,6 +38,8 @@ namespace CoreEngine::Physic
 		void SetLocation(const FVector& newLocation);
 		void SetRotation(const FVector& newRotation);
 		void SetMass(const float mass);
+		void SetCollisionResponce(const ECollisonChannel channel, const ECollisionResponce NewResponce);
+		void SetGroupCollision(const ECollisonChannel channel);
 
 		const PhysDataSettings& GetDataSettings() const;
 		PhysBodyUpdateData CollectPacketUpdateData();

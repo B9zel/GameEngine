@@ -77,7 +77,12 @@ namespace Editor
 						auto* ClassData = dynamic_cast<CoreEngine::Reflection::ClassField*>(MetaClass);
 						auto* SelectedActor = dynamic_cast<Actor*>(SelectedObject);
 						DArray<ActorComponent*>& Components = SelectedActor->FindComponentsByClass(ClassData);
-						SelectedActor->CreateSubObject(ClassData, MetaClass->Name + std::to_string(Components.size()));
+						String Name = MetaClass->Name;
+						if (!Components.empty())
+						{
+							Name += std::to_string(Components.size());
+						}
+						SelectedActor->CreateSubObject(ClassData, Name);
 					}
 				}
 				ImGui::EndPopup();
@@ -119,7 +124,7 @@ namespace Editor
 			IsOpen = ImGui::TreeNodeEx(SourceClass->GetName().c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_Framed);
 		}
 
-		DrawComponentContextDraw(OwnerEditor, SelectedObject);
+		DrawContextDraw(OwnerEditor, SelectedObject, [](Object* Obj) {});
 
 		if (!IsOpen) return;
 

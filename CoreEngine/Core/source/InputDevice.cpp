@@ -7,6 +7,7 @@
 
 namespace CoreEngine
 {
+	BinaryTreeMap<int32, GLFWcursor*> InputDevice::TypeCursor;
 
 	bool InputDevice::GetIsKeyPressed(uint32 key)
 	{
@@ -42,7 +43,18 @@ namespace CoreEngine
 
 	void InputDevice::SetCursor(GLFWwindow* window, const int32 Type)
 	{
-		GLFWcursor* Cursor = glfwCreateStandardCursor(Type);
+		auto It = TypeCursor.find(Type);
+		GLFWcursor* Cursor = nullptr;
+
+		if (It != TypeCursor.end())
+		{
+			Cursor = It->second;
+		}
+		else
+		{
+			Cursor = glfwCreateStandardCursor(Type);
+			TypeCursor.emplace(Type, Cursor);
+		}
 
 		glfwSetCursor(window, Cursor);
 	}

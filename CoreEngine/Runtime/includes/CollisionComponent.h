@@ -21,6 +21,7 @@ public:
 public:
 
 	virtual void UpdateComponent(float deltaTime) override;
+	virtual void UnregisterComponent() override;
 
 	virtual void SetComponentRotation(const FVector& newRotation) override;
 	virtual void SetComponentLocation(const FVector& newLocation) override;

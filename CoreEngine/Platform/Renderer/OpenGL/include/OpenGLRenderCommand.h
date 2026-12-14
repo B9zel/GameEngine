@@ -30,6 +30,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(const RHI::HandleVAO& Handle, const uint64 CountIndex, PredParams Pred);
 	};
 
 	struct GLCmdSetUniform1i : public RenderCommand
@@ -46,6 +48,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(const RHI::ShaderHandle Handle, const String NameOfParam, int64 Value);
 	};
 
 	struct GLCmdSetUniform1f : public RenderCommand
@@ -62,6 +66,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(const RHI::ShaderHandle Handle, const String NameOfParam, float Value);
 	};
 
 	struct GLCmdSetUniformMatrix4x4 : public RenderCommand
@@ -79,6 +85,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(const RHI::ShaderHandle Handle, const StringView NameOfParam, FMatrix4x4 Value);
 	};
 
 	struct GLCmdSetUniformVector3 : public RenderCommand
@@ -96,6 +104,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(const RHI::ShaderHandle Handle, const StringView NameOfParam, FVector Value);
 	};
 
 	struct GLCmdBindFramebufferArray : public RenderCommand
@@ -111,6 +121,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(CoreEngine::Render::OpenGL::OpenGLFramebufferArray* Framebuffer, const uint32 Layer);
 	};
 
 	struct GLCmdClearColorAndDepth : public RenderCommand
@@ -121,6 +133,10 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset()
+		{
+		}
 	};
 
 	struct GLCmdActivateDepthTexture : public RenderCommand
@@ -135,6 +151,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(CoreEngine::Render::OpenGL::OpenGLFramebufferArray* Framebuffer);
 	};
 
 	struct GLCmdActivateLayerTexture : public RenderCommand
@@ -149,6 +167,8 @@ namespace CoreEngine::Render::OpenGL
 
 		virtual void Execute(RenderDevice* Devise) override;
 		virtual ETypeCommand GetType() const override;
+
+		void Reset(uint32 Layer = 0);
 	};
 
 } // namespace CoreEngine::Render::OpenGL

@@ -4,6 +4,7 @@
 #include <Math/includes/Vector.h>
 
 struct GLFWwindow;
+struct GLFWcursor;
 
 namespace CoreEngine
 {
@@ -52,6 +53,8 @@ namespace CoreEngine
 	private:
 
 		Dispatcher<CoreEngine::Event&> m_dispatch;
+
+		static BinaryTreeMap<int32, GLFWcursor*> TypeCursor;
 	};
 
 

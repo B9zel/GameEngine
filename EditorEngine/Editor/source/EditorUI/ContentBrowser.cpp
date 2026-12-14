@@ -30,6 +30,8 @@ namespace Editor
 
 		Folder = AssetManager::Get().LoadTexture(Options.pathToProject + "/Resources/folder.png");
 		File = AssetManager::Get().LoadTexture(Options.pathToProject + "/Resources/file.png");
+
+		CollectTreeDirectories(m_TreeDirectories, m_CurrentPath);
 	}
 
 	void ContentBrowser::Draw()
@@ -247,44 +249,50 @@ namespace Editor
 			{
 				SetCurrentPath(StartPath);
 			}
-			DrawLeftDirectoriesPanel(StartPath);
+			DrawLeftDirectoriesPanel(m_TreeDirectories);
 			ImGui::TreePop();
 		}
 		ImGui::EndChild();
 	}
-	void ContentBrowser::DrawLeftDirectoriesPanel(const std::filesystem::path& Path)
+	void ContentBrowser::DrawLeftDirectoriesPanel(const TreeDirectories& Path)
 	{
-		DArray<std::filesystem::directory_entry> StorageDirectories;
+		DArray<std::filesystem::path> StorageDirectories;
 		// StorageDirectories.clear();
 
-		for (const auto& entry : std::filesystem::directory_iterator(Path))
+		/*for (const auto& entry : std::filesystem::directory_iterator(Path))
 		{
 			if (entry.is_directory())
 			{
 				StorageDirectories.push_back(entry);
 			}
-		}
+		}*/
+		/*for (const auto& Direct : Path.Nodes)
+		{
+			StorageDirectories.push_back(Direct);
+		}*/
 
 		ImGuiTreeNodeFlags Flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_Framed;
 
-		for (auto& Director : StorageDirectories)
+		for (uint64 i = 0; i < Path.Nodes.size(); ++i)
 		{
+			auto Director = Path.Nodes[i];
+
 			ImGuiTreeNodeFlags CurrFlags = Flags;
 			// Dynamic parameters
-			const bool IsSelectedDirect = Director.path() == m_CurrentPath;
+			const bool IsSelectedDirect = Director.Directories == m_CurrentPath;
 			if (IsSelectedDirect)
 			{
 				PushColorTree();
 				CurrFlags |= ImGuiTreeNodeFlags_Selected;
 			}
 
-			if (!HasAnySubdirectory(Director))
+			if (Director.Nodes.empty())
 			{
 				CurrFlags |= ImGuiTreeNodeFlags_Leaf;
 			}
 			//
 
-			const bool IsOpen = ImGui::TreeNodeEx(Director.path().filename().string().c_str(), CurrFlags);
+			const bool IsOpen = ImGui::TreeNodeEx(Director.Directories.filename().string().c_str(), CurrFlags);
 
 			if (IsSelectedDirect)
 			{
@@ -293,11 +301,11 @@ namespace Editor
 
 			if (ImGui::IsItemClicked())
 			{
-				SetCurrentPath(Director);
+				SetCurrentPath(Director.Directories);
 			}
 			if (IsOpen)
 			{
-				DrawLeftDirectoriesPanel(Director.path());
+				DrawLeftDirectoriesPanel(Path.Nodes[i]);
 
 				ImGui::TreePop();
 			}
@@ -421,5 +429,20 @@ namespace Editor
 		m_Assts.emplace(Path, dynamic_cast<IEditorDrawingInterface*>(NewAsset));
 
 		OwnerEditor->SetSelectedObject(NewAsset);
+	}
+	void ContentBrowser::CollectTreeDirectories(TreeDirectories& Directories, const std::filesystem::path& Path)
+	{
+
+		Directories.Nodes.clear();
+		Directories.Directories = Path;
+
+		for (const auto& entry : std::filesystem::directory_iterator(Path))
+		{
+			if (entry.is_directory())
+			{
+				Directories.Nodes.push_back(TreeDirectories{});
+				CollectTreeDirectories(Directories.Nodes.back(), entry.path());
+			}
+		}
 	}
 } // namespace Editor

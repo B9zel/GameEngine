@@ -48,7 +48,6 @@ namespace Editor
 	int32 DrawComboBox(const String& Id, const String& NameString, const String& DefaultValue, const DArray<T*>& Values, int32 SelectedIndex,
 					   const float ColumnWidth = 100);
 
-	bool DrawComponentContextDraw(EditorEngine* Engine, Object* SelectedObject);
 	void PushColorTree();
 
 	template <class T>
@@ -106,4 +105,33 @@ namespace Editor
 		return SelectItem;
 	}
 
+	template <typename Func> bool DrawContextDraw(EditorEngine* Engine, Object* SelectedObject, Func FuncItem)
+	{
+		if (SelectedObject && SelectedObject->GetClass()->IsChildClassOf(Object::GetStaticClass()))
+		{
+			if (ImGui::BeginPopupContextItem("##ObjectContext"))
+			{
+				bool HasDelete = false;
+
+				FuncItem(SelectedObject);
+				auto* Component = dynamic_cast<ActorComponent*>(SelectedObject);
+				if (Component && !Component->GetIsCreatedNative())
+				{
+					if (ImGui::MenuItem("Delete component"))
+					{
+						if (auto* actor = dynamic_cast<Actor*>(SelectedObject->GetOuter()))
+						{
+							actor->RemoveComponent(dynamic_cast<ActorComponent*>(SelectedObject));
+							Engine->SetSelectedObject(nullptr);
+
+							HasDelete = true;
+						}
+					}
+				}
+				ImGui::EndPopup();
+				return true;
+			}
+		}
+		return false;
+	}
 } // namespace Editor

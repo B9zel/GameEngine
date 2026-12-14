@@ -50,5 +50,7 @@ namespace Editor
 
 		bool m_IsFocusedViewport;
 		uint32 Width{0}, Height{0};
+		FVector2 LastMousePos;
+		int32 m_HoveredActorId = 0;
 	};
 } // namespace Editor

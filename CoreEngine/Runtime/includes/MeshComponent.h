@@ -19,7 +19,7 @@ namespace CoreEngine
 
 class MeshAsset;
 
-RCLASS();
+RCLASS(EditorComponent);
 class MeshComponent : public PrimitiveComponent
 {
 	GENERATED_BODY()

@@ -40,6 +40,8 @@ namespace CoreEngine
 			const UniquePtr<PhysRigidBody>& FindRigidBody(const PhysBodyHandle& Handle) const;
 			void CreateScene(InitializeSceneData Init = InitializeSceneData());
 			bool RegisterBody(BodyInstance* Body);
+			bool UnregisterBody(BodyInstance* Body);
+			void RefreshBroadphaseProxy(const PhysRigidBody* RigidBody);
 
 			void Simulate(float DeltaTime);
 
@@ -48,13 +50,14 @@ namespace CoreEngine
 			uint64 GenerateId();
 
 			void SetMassRigidBody(PhysRigidBody* RigidBody, const float Mass);
+			void UpdatePhysicData(const DArray<PhysBodyUpdateData>& NewData);
+			uint32 MakeCollisionChannelsMask(int32 SourceMask, const DArray<UpdatedCollisionChannel>& NewMask);
 
 		private:
 
 			HashTableMap<PhysBodyHandle, UniquePtr<PhysRigidBody>, PhysHandleHasher> SetBody;
 			DArray<BodyInstance*> RegisterBodies;
 
-			UniquePtr<btDiscreteDynamicsWorld> PhysWorld;
 			btDefaultCollisionConfiguration config;
 			btCollisionDispatcher dispatcher;
 			btDbvtBroadphase broadphase;
@@ -62,6 +65,7 @@ namespace CoreEngine
 			btVector3 Gravity = btVector3(0, -9.81f, 0);
 
 			UniquePtr<Render::Debug::PhysDebugDraw> DebugCollecter;
+			UniquePtr<btDiscreteDynamicsWorld> PhysWorld;
 
 			static uint64 IdGenerator;
 		};

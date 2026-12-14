@@ -392,34 +392,7 @@ namespace Editor
 		ImGui::PopID();
 	}
 
-
-	bool DrawComponentContextDraw(EditorEngine* Engine, Object* SelectedObject)
-	{
-		if (SelectedObject && SelectedObject->GetClass()->IsChildClassOf(ActorComponent::GetStaticClass()))
-		{
-			auto* Component = dynamic_cast<ActorComponent*>(SelectedObject);
-			if (Component && !Component->GetIsCreatedNative())
-			{
-				if (ImGui::BeginPopupContextItem("##ComponentContext"))
-				{
-					bool HasDelete = false;
-					if (ImGui::MenuItem("Delete component"))
-					{
-						if (auto* actor = dynamic_cast<Actor*>(SelectedObject->GetOuter()))
-						{
-							actor->RemoveComponent(dynamic_cast<ActorComponent*>(SelectedObject));
-							Engine->SetSelectedObject(nullptr);
-
-							HasDelete = true;
-						}
-					}
-					ImGui::EndPopup();
-					return true;
-				}
-			}
-		}
-		return false;
-	}
+	
 	void PushColorTree()
 	{
 		ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.22f, 0.45f, 0.85f, 1.f));

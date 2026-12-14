@@ -18,6 +18,13 @@ void CollisionComponent::UpdateComponent(float deltaTime)
 	}
 }
 
+void CollisionComponent::UnregisterComponent()
+{
+	SceneComponent::UnregisterComponent();
+
+	m_BodyInstance->UnregistPhysBody();
+}
+
 void CollisionComponent::SetComponentRotation(const FVector& newRotation)
 {
 	SceneComponent::SetComponentRotation(newRotation);

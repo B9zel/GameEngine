@@ -96,6 +96,7 @@ namespace Math
 	FMatrix4x4 SetMatrixRotation(const FMatrix4x4& matrix, const FVector& newRotation);
 
 	bool DecomposeLocationMatrix(const FMatrix4x4& matrix, FVector& Location);
+	bool DecomposeRotationMatrix(const FMatrix4x4& matrix, FVector& Rotation);
 	bool DecomposeMatrix(const FMatrix4x4& matrix, FVector& OutLocation, FVector& OutRotation, FVector& OutScale);
 	bool DecomposeMatrix(const FMatrix4x4& matrix, FVector& OutLocation, FQuat& OutQuat, FVector& OutScale);
 }

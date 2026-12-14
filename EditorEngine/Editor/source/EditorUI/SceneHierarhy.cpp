@@ -16,6 +16,7 @@ namespace Editor
 	{
 		ImGui::Begin("Scene hierarchy");
 
+		bool HasDrawContext = false;
 		for (auto* Level : Engine::Get()->GetWorld()->GetLevels())
 		{
 			for (auto* Actor : Level->GetActors())
@@ -30,14 +31,36 @@ namespace Editor
 						PushColorTree();
 					}
 				}
-				bool IsOpen = ImGui::TreeNodeEx(Actor->GetName().c_str(), Flag);
+				if (IsRenaming)
+				{
+					Flag |= ImGuiTreeNodeFlags_AllowOverlap;
+				}
 
+				bool IsOpen = ImGui::TreeNodeEx(Actor, Flag, IsRenaming && RenamingObject == Actor ? "" : Actor->GetName().c_str());
+
+				Object* SelectedObject = OwnerEditor->GetSelectedObject();
+				if (!HasDrawContext)
+				{
+					HasDrawContext = DrawContextDraw(OwnerEditor, SelectedObject,
+													 [&](Object* Obj)
+													 {
+														 if (ImGui::MenuItem("Rename"))
+														 {
+															 IsRenaming = true;
+															 RenamingObject = Obj;
+															 strcpy(RenameBuffer, Obj->GetName().c_str());
+														 }
+													 });
+				}
+
+				DrawRename(Actor);
 				DragDropTarget(Actor->GetRootComponent());
 
 				if (IsSelect)
 				{
 					ImGui::PopStyleColor(3);
 				}
+
 				if (ImGui::IsItemClicked())
 				{
 					OwnerEditor->SetSelectedObject(Actor);
@@ -48,14 +71,38 @@ namespace Editor
 
 					ImGui::TreePop();
 				}
-
-				Object* SelectedObject = OwnerEditor->GetSelectedObject();
-
-				DrawComponentContextDraw(OwnerEditor, SelectedObject);
 			}
 		}
 
 		ImGui::End();
+	}
+
+	void SceneHierarhy::DrawRename(Object* CurrentItem)
+	{
+		static bool HasFocus = false;
+
+		if (IsRenaming && CurrentItem == RenamingObject)
+		{
+			if (!HasFocus)
+			{
+				ImGui::SetKeyboardFocusHere();
+				HasFocus = true;
+			}
+
+			ImGui::SameLine();
+			ImGui::SetNextItemWidth(-FLT_MIN);
+
+			if (ImGui::InputText("##Rename", RenameBuffer, sizeof(RenameBuffer), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll))
+			{
+				RenamingObject->SetName(RenameBuffer);
+				RenamingObject = nullptr;
+				IsRenaming = false;
+			}
+		}
+		else
+		{
+			HasFocus = false;
+		}
 	}
 
 	void SceneHierarhy::OnConstruct()
@@ -79,8 +126,27 @@ namespace Editor
 			{
 				Flag |= ImGuiTreeNodeFlags_Leaf;
 			}
+			if (IsRenaming)
+			{
+				Flag |= ImGuiTreeNodeFlags_AllowOverlap;
+			}
 
-			bool IsOpen = ImGui::TreeNodeEx((sceneComponent->GetName()).c_str(), Flag);
+			bool IsOpen = ImGui::TreeNodeEx(sceneComponent, Flag, IsRenaming && RenamingObject == sceneComponent ? "" : sceneComponent->GetName().c_str());
+			// if (!HasDrawContext)
+			{
+				DrawContextDraw(OwnerEditor, OwnerEditor->GetSelectedObject(),
+								[&](Object* Obj)
+								{
+									if (ImGui::MenuItem("Rename"))
+									{
+										IsRenaming = true;
+										RenamingObject = Obj;
+										strcpy(RenameBuffer, Obj->GetName().c_str());
+									}
+								});
+			}
+
+			DrawRename(sceneComponent);
 
 			if (ImGui::BeginDragDropSource())
 			{

@@ -59,6 +59,8 @@ namespace CoreEngine::Physic
 		TRANFORM = FLAG_OFFSET(2),
 		VELOCITY = FLAG_OFFSET(3),
 		MASS = FLAG_OFFSET(4),
+		COLLISION_RESPONCE = FLAG_OFFSET(5),
+		COLLISION_GROUP = FLAG_OFFSET(6)
 	};
 
 	enum EMotionType
@@ -68,12 +70,33 @@ namespace CoreEngine::Physic
 		KINEMATIC,
 	};
 
+	enum ECollisonChannel : int32
+	{
+		WorldStatic = 0,
+		WorldDynamic = FLAG_OFFSET(1)
+	};
+
+	enum ECollisionResponce : uint8
+	{
+		Ignore = 0,
+		Overlap,
+		Block
+	};	
+
+	struct UpdatedCollisionChannel
+	{
+		ECollisonChannel Channel;
+		ECollisionResponce NewResponce;
+	};
+
 	struct PhysDataSettings
 	{
 		bool IsSimulatePhysics = false;
 		EMotionType Mobility = EMotionType::STATIC;
 		FMatrix4x4 transform;
 		FVector velocity = FVector::ZeroVector;
+		DArray<UpdatedCollisionChannel> CollisionChannels;
+		ECollisonChannel GroupCollision;
 		float mass{0.0f};
 	};
 

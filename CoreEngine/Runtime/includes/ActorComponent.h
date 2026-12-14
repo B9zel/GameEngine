@@ -75,7 +75,6 @@ public:
 
 	virtual void DestroyComponent();
 	virtual void EndPlay();
-	virtual void UnregisterComponent();
 
 	void SetOwner(Actor* Owner);
 	Actor* GetOwner() const;
@@ -83,10 +82,12 @@ public:
 	bool GetIsCreatedNative() const;
 
 	void NotifyRegisteredComponent();
+	void NotifyUnregisteredComponent();
 
 protected:
 
 	virtual void RegisteredComponent();
+	virtual void UnregisterComponent();
 
 protected:
 

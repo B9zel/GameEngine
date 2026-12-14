@@ -14,6 +14,12 @@ namespace Editor
 {
 	class IEditorDrawingInterface;
 
+	struct TreeDirectories
+	{
+		std::filesystem::path Directories;
+		DArray<TreeDirectories> Nodes; 
+	};
+
 	struct UIContentItem
 	{
 		static const int32 BufferSize = 128;
@@ -34,7 +40,7 @@ namespace Editor
 		void DrawMainContent();
 		void DrawFoldersAndFiles();
 		void DrawFilderTree();
-		void DrawLeftDirectoriesPanel(const std::filesystem::path& Path);
+		void DrawLeftDirectoriesPanel(const TreeDirectories& Path);
 
 		bool HasAnySubdirectory(const std::filesystem::path& Path);
 
@@ -45,11 +51,15 @@ namespace Editor
 
 		void OpenAsset(const String& Path);
 
+		void CollectTreeDirectories(TreeDirectories& Directories, const std::filesystem::path& Path);
+
 	private:
 
 		std::filesystem::path m_CurrentPath;
 		std::filesystem::path m_LastPath;
 		DArray<std::filesystem::directory_entry> m_StorageDirectories;
+		TreeDirectories m_TreeDirectories; 
+		
 		// HashTableMap<String, Asset*> m_Assts;
 		HashTableMap<String, IEditorDrawingInterface*> m_Assts;
 		UIContentItem m_RenameItems;

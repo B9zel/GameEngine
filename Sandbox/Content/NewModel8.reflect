@@ -1,0 +1,16 @@
+{
+    "FormatVersion": 2,
+    "Objects": {
+        "29": {
+            "Name": "NewModel8",
+            "NameClass": "EditorMeshAsset",
+            "PathToAsset": "C:\\Projects\\C++\\GameEngine\\Sandbox\\Content\\NewModel8.reflect",
+            "PathToModel": "",
+            "m_Outer": null
+        }
+    },
+    "Root": {
+        "$ref": 29
+    },
+    "Type": 2
+}

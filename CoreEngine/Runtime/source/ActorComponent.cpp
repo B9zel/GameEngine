@@ -14,7 +14,9 @@ void ActorComponent::UpdateComponent(float deltaTime)
 
 void ActorComponent::DestroyComponent()
 {
-	UnregisterComponent();
+	EndPlay();
+
+	NotifyUnregisteredComponent();
 	MarkGarbage();
 }
 
@@ -33,8 +35,6 @@ void ActorComponent::EndPlay()
 
 void ActorComponent::UnregisterComponent()
 {
-	if (!isRegistered) return;
-
 	GetWorld()->GetUpdateManager()->RemoveFunction(&updateFunc);
 	isRegistered = false;
 }
@@ -76,4 +76,12 @@ void ActorComponent::NotifyRegisteredComponent()
 	RegisteredComponent();
 
 	isRegistered = true;
+}
+
+void ActorComponent::NotifyUnregisteredComponent()
+{
+	if (!isRegistered) return;
+	
+	UnregisterComponent();
+	isRegistered = false;
 }

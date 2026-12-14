@@ -27,6 +27,11 @@ namespace CoreEngine
 				virtual void Bind(const uint32 IndexOfBuffer) override;
 				virtual void UnBind() override;
 
+				bool IsCreated() const
+				{
+					return m_IsCreated;
+				}
+
 			private:
 
 				bool m_IsCreated;
