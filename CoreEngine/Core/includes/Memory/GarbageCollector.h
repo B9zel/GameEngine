@@ -43,7 +43,6 @@ namespace CoreEngine
 			const HashTableSet<Object*>& GetObjects() const;
 			const HashTableSet<Object*>& GetRootObjects() const;
 			const HashTableSet<Object*>& GetAllObjects() const;
-			
 
 			static GarbageCollector* GetGBInstance()
 			{

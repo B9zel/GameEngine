@@ -31,6 +31,7 @@ public:
 
 		LightObj = CreateSubObject<DirectionLightComponent>("Direction light");
 		// mesh->SetComponentScale(FVector(2));
+		MeshTest = CreateSubObject<MeshComponent>("Mesh Test");
 		// mesh->AddComponentLocation(FVector(0, 0, -5));
 		// mesh->SetComponentScale(FVector(10));
 		// String Path = CoreEngine::Application::Get()->GetAppOptions().pathToProject;
@@ -52,7 +53,7 @@ public:
 
 		SetActorLocation(FVector(0, 0, -5));
 		SetActorScale(FVector(1));
-
+		MeshTest->MarkGarbage();
 		/*quad = CreateSubObject<CoreEngine::Runtime::PrimitiveComponent>();
 		quad->GetSceneProxy()->CountVertex = 0;
 		quad->GetSceneProxy()->CountIndeces = 36;
@@ -109,6 +110,9 @@ private:
 	PrimitiveComponent* quad = nullptr;
 	MeshComponent* mesh = nullptr;
 	MeshComponent* mesh2 = nullptr;
+
+	RPROPERTY(EditorVisible)
+	MeshComponent* MeshTest = nullptr;
 
 	CoreEngine::Render::OpenGL::OpenGLVertexBufferObject VertexBuffer;
 	CoreEngine::Render::OpenGL::OpenGLVertexArrayObject VertexArray;

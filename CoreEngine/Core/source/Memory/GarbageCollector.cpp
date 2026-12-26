@@ -134,7 +134,8 @@ namespace CoreEngine
 			{
 				if (!obj) continue;
 
-				if (HasFlag(obj->GetGCState(), static_cast<uint32>(ObjectGCFlags::Unreachable)))
+				if (HasFlag(obj->GetGCState(), static_cast<uint32>(ObjectGCFlags::Unreachable)) ||
+					HasFlag(obj->GetGCState(), static_cast<uint32>(ObjectGCFlags::Garbage)))
 				{
 					deleteObjects.push_back(obj);
 
@@ -194,6 +195,7 @@ namespace CoreEngine
 			if (!object || HasFlag(object->GetGCState(), static_cast<uint32>(ObjectGCFlags::LiveObject)) ||
 				HasFlag(object->GetGCState(), static_cast<uint32>(ObjectGCFlags::Garbage)))
 				return;
+
 			RemoveFlag(object->StateObjectFlagGC, static_cast<uint32>(ObjectGCFlags::Unreachable));
 			SetFlag(object->StateObjectFlagGC, static_cast<uint32>(ObjectGCFlags::LiveObject));
 
@@ -211,13 +213,25 @@ namespace CoreEngine
 							{
 								for (uint64 i = 0; i < ArrayField->GetSizeArray<Object*>(object); ++i)
 								{
-									MarkObject(*ArrayField->GetElement<Object*>(object, i));
+									Object* ObjField = *ArrayField->GetElement<Object*>(object, i);
+									MarkObject(ObjField);
+
+									if (ObjField && HasFlag(ObjField->StateObjectFlagGC, static_cast<uint32>(ObjectGCFlags::Garbage)))
+									{
+										ArrayField->SetElement(object, i, nullptr);
+									}
 								}
 							}
 						}
 						else if (Variable->GetPrimitiveType() == Reflection::EConteinType::PRIMITIVE)
 						{
-							MarkObject(*Variable->GetSourcePropertyByName<Object*>(object));
+							Object* ObjField = *Variable->GetSourcePropertyByName<Object*>(object);
+							MarkObject(ObjField);
+
+							if (ObjField && HasFlag(ObjField->StateObjectFlagGC, static_cast<uint32>(ObjectGCFlags::Garbage)))
+							{
+								Variable->SetSourceProperty<Object*>(object, nullptr);
+							}
 						}
 					}
 				}

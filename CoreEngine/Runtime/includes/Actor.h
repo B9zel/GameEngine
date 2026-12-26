@@ -162,8 +162,8 @@ private:
 	Level* m_Level{nullptr};
 	bool m_IsDestroying{false};
 
-	bool isBeginedPlay;
-	bool isRegister;
+	bool isBeginedPlay{false};
+	bool isRegister{false};
 
 	FVector m_Direction;
 };

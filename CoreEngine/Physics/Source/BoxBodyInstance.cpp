@@ -34,7 +34,7 @@ namespace CoreEngine::Physic
 
 		BoxHalfExtent = NewExtent;
 
-		auto& RigidBody = GetWorld()->GetPhysScene()->FindRigidBody(GetRigidHandle());
+		PhysRigidBody* RigidBody = GetWorld()->GetPhysScene()->FindRigidBody(GetRigidHandle());
 
 		if (!RigidBody) return;
 

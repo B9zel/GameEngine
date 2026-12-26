@@ -66,9 +66,8 @@ namespace CoreEngine::Physic
 			return false;
 		}
 
-		RegisterBodies.erase(It);
-
 		PhysWorld->removeRigidBody(FindRigidBody((*It)->GetRigidHandle())->GetRigidBody().get());
+		RegisterBodies.erase(It);
 	}
 
 	void PhysScene::RefreshBroadphaseProxy(const PhysRigidBody* RigidBody)
@@ -104,9 +103,9 @@ namespace CoreEngine::Physic
 		{
 			if (!Instance->GetDataSettings().IsSimulatePhysics) continue;
 
-			const UniquePtr<PhysRigidBody>& RigidBody = FindRigidBody(Instance->GetRigidHandle());
+			PhysRigidBody* RigidBody = FindRigidBody(Instance->GetRigidHandle());
 			if (!RigidBody) continue;
-			Instance->UpdateSimulation(RigidBody.get());
+			Instance->UpdateSimulation(RigidBody);
 		}
 
 		PhysWorld->debugDrawWorld();
@@ -117,7 +116,7 @@ namespace CoreEngine::Physic
 		return IdGenerator++;
 	}
 
-	const UniquePtr<PhysRigidBody>& PhysScene::FindRigidBody(const PhysBodyHandle& Handle) const
+	PhysRigidBody* PhysScene::FindRigidBody(const PhysBodyHandle& Handle) const
 	{
 		auto It = SetBody.find(Handle);
 		if (It == SetBody.end())
@@ -126,7 +125,7 @@ namespace CoreEngine::Physic
 			return nullptr;
 		}
 
-		return It->second;
+		return It->second.get();
 	}
 	void PhysScene::SetMassRigidBody(PhysRigidBody* RigidBody, const float Mass)
 	{
@@ -136,7 +135,7 @@ namespace CoreEngine::Physic
 	{
 		for (auto& Data : UpdatedData)
 		{
-			const UniquePtr<PhysRigidBody>& RigidBody = FindRigidBody(Data.Handle);
+			PhysRigidBody* RigidBody = FindRigidBody(Data.Handle);
 			if (!RigidBody) continue;
 
 			btRigidBody* BulletBody = RigidBody->GetRigidBody().get();
@@ -173,7 +172,7 @@ namespace CoreEngine::Physic
 				{
 					RigidBody->SetCollisionResponce(Channel.Channel, Channel.NewResponce);
 				}
-				RefreshBroadphaseProxy(RigidBody.get());
+				RefreshBroadphaseProxy(RigidBody);
 				RigidBody->Activate(true);
 			}
 			if (ReRegister)

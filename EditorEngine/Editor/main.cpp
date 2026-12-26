@@ -20,6 +20,7 @@
 #include <Platform/Renderer/OpenGL/include/OpenGLVertextBufferObject.h>
 #include <Runtime/CoreObject/Include/ObjectGlobal.h>
 #include <Editor/includes/Test/TestQuad.h>
+#include <Templates/BitArray.h>
 
 unsigned int indexArr[] = {0, 1, 2, 0, 2, 3};
 
@@ -161,6 +162,7 @@ public:
 
 int main(int argc, char** argv)
 {
+
 	CoreEngine::ApplicationOptions options("Reflection engine", argv[0], nullptr);
 	auto app = MakeUniquePtr<Editor::EditorApplication>(options);
 	app->CreateApp();

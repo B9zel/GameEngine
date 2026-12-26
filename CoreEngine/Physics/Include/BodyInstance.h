@@ -23,6 +23,7 @@ namespace CoreEngine::Physic
 	public:
 
 		BodyInstance(const PhysDataSettings& InitDataSetttings);
+		virtual ~BodyInstance() = default;
 
 	public:
 

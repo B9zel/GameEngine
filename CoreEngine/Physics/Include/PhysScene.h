@@ -37,7 +37,7 @@ namespace CoreEngine
 
 			PhysBodyHandle CreateRigidBody(UniquePtr<btCollisionShape> Shape, const PhysDataSettings& data);
 			UniquePtr<btBoxShape> CreateBoxShape(const FVector& HalfExtent);
-			const UniquePtr<PhysRigidBody>& FindRigidBody(const PhysBodyHandle& Handle) const;
+			PhysRigidBody* FindRigidBody(const PhysBodyHandle& Handle) const;
 			void CreateScene(InitializeSceneData Init = InitializeSceneData());
 			bool RegisterBody(BodyInstance* Body);
 			bool UnregisterBody(BodyInstance* Body);

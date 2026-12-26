@@ -120,23 +120,27 @@ namespace CoreEngine
 			}
 
 			// Generation normals
-			for (int64 i = 0; i < m_Indeces.size(); i += 3)
+			uint64 IndecesSize = m_Indeces.size();
+			if (IndecesSize > 2)
 			{
-				int32 First = m_Indeces[i];
-				int32 Second = m_Indeces[i + 1];
-				int32 Third = m_Indeces[i + 2];
+				for (int64 i = 0; i < IndecesSize; i += 3)
+				{
+					int32 First = m_Indeces[i];
+					int32 Second = m_Indeces[i + 1];
+					int32 Third = m_Indeces[i + 2];
 
-				FVector& FirstVertex = m_Vertices[First].Position;
-				FVector& SecondVertex = m_Vertices[Second].Position;
-				FVector& ThirdVertex = m_Vertices[Third].Position;
+					FVector& FirstVertex = m_Vertices[First].Position;
+					FVector& SecondVertex = m_Vertices[Second].Position;
+					FVector& ThirdVertex = m_Vertices[Third].Position;
 
-				FVector OneEdge = SecondVertex - FirstVertex;
-				FVector TwoEdge = ThirdVertex - FirstVertex;
+					FVector OneEdge = SecondVertex - FirstVertex;
+					FVector TwoEdge = ThirdVertex - FirstVertex;
 
-				FVector normal = OneEdge.Cross(TwoEdge).SafeNormalize();
-				m_Vertices[First].Normal += normal;
-				m_Vertices[Second].Normal += normal;
-				m_Vertices[Third].Normal += normal;
+					FVector normal = OneEdge.Cross(TwoEdge).SafeNormalize();
+					m_Vertices[First].Normal += normal;
+					m_Vertices[Second].Normal += normal;
+					m_Vertices[Third].Normal += normal;
+				}
 			}
 
 			for (int64 i = 0; i < m_Vertices.size(); i++)
@@ -181,7 +185,6 @@ namespace CoreEngine
 			m_VAO->SetupIntorprit(1, 3, 9, ETypeData::FLOAT, *m_VBO.get(), 3);
 			m_VAO->SetupIntorprit(2, 2, 9, ETypeData::FLOAT, *m_VBO.get(), 6);
 			m_VAO->SetupIntorprit(3, 1, 9, ETypeData::INT, *m_VBO.get(), 8);*/
-		
 		}
 
 		const DArray<uint32>& Model::GetIndeces() const

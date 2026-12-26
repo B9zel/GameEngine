@@ -7,7 +7,9 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <map>
+#include <set>
 #include <array>
+#include <optional>
 #include <memory>
 #include <sstream>
 #include <deque>
@@ -92,32 +94,23 @@ using String = typename std::string;
 
 using StringView = typename std::string_view;
 
-template <class... Types> 
-using Turple = typename std::tuple<Types...>;
+template <class... Types> using Turple = typename std::tuple<Types...>;
 
-template <class T> 
-using SharedPtr = std::shared_ptr<T>;
+template <class T> using SharedPtr = std::shared_ptr<T>;
 
-template <class T, class Deleter = std::default_delete<T>> 
-using UniquePtr = std::unique_ptr<T, Deleter>;
+template <class T, class Deleter = std::default_delete<T>> using UniquePtr = std::unique_ptr<T, Deleter>;
 
-template <class T> 
-using WeakPtr = std::weak_ptr<T>;
+template <class T> using WeakPtr = std::weak_ptr<T>;
 
-template <class T, class Allocattor = std::allocator<T>> 
-using DArray = std::vector<T, Allocattor>;
+template <class T, class Allocattor = std::allocator<T>> using DArray = std::vector<T, Allocattor>;
 
-template <class T, size_t Size> 
-using StaticArray = std::array<T, Size>;
+template <class T, size_t Size> using StaticArray = std::array<T, Size>;
 
-template <class First, class Second> 
-using Pair = std::pair<First, Second>;
+template <class First, class Second> using Pair = std::pair<First, Second>;
 
-template <class T> 
-using Deque = std::deque<T>;
+template <class T> using Deque = std::deque<T>;
 
-template <class T, class Conteiner = Deque<T>> 
-using Stack = std::stack<T, Conteiner>;
+template <class T, class Conteiner = Deque<T>> using Stack = std::stack<T, Conteiner>;
 
 using TypeIndex = std::type_index;
 
@@ -126,8 +119,11 @@ template <class Key, class Value, class Hasher = std::hash<Key>> using HashTable
 template <class Value, class Hasher = std::hash<Value>, class ValueEqual = std::equal_to<Value>>
 using HashTableSet = std::unordered_set<Value, Hasher, ValueEqual>;
 
-template<class Key, class Value, class Less = std::less<Key>>
-using BinaryTreeMap = std::map<Key, Value, Less>;
+template <class Key, class Value, class Less = std::less<Key>> using BinaryTreeMap = std::map<Key, Value, Less>;
+
+template <class Value, class Less = std::less<Value>> using BinaryTreeSet = std::set<Value, Less>;
+
+template <class T> using Optional = std::optional<T>;
 
 template <class T, class... Args> UniquePtr<T> MakeUniquePtr(Args&&... args)
 {
@@ -176,82 +172,68 @@ inline void RemoveFlag(uint64& FlagVar, const uint64 RemFlag)
 	FlagVar &= ~RemFlag;
 }
 
-template <typename T>
-using EnableIfEnum = std::enable_if_t<std::is_enum_v<T>, T>;
-template <typename T>
-using EnableTemplateIfEnum = std::enable_if_t<std::is_enum_v<T>, int>;
-template <typename T>
-using EnableTemplateIfInt = std::enable_if_t<std::is_integral_v<T>>;
+template <typename T> using EnableIfEnum = std::enable_if_t<std::is_enum_v<T>, T>;
+template <typename T> using EnableTemplateIfEnum = std::enable_if_t<std::is_enum_v<T>, int>;
+template <typename T> using EnableTemplateIfInt = std::enable_if_t<std::is_integral_v<T>>;
 
-template <typename T, EnableTemplateIfEnum<T> = 0> 
-constexpr void SetFlag(T& FlagVar, const T AddFlag)
+template <typename T, EnableTemplateIfEnum<T> = 0> constexpr void SetFlag(T& FlagVar, const T AddFlag)
 {
 	FlagVar |= AddFlag;
 }
 
-template <typename T, EnableTemplateIfEnum<T> = 0> 
-constexpr void RemoveFlag(T& FlagVar, const T RemFlag)
+template <typename T, EnableTemplateIfEnum<T> = 0> constexpr void RemoveFlag(T& FlagVar, const T RemFlag)
 {
 	FlagVar &= ~RemFlag;
 }
-template <typename T, typename = EnableTemplateIfInt<T>> 
-constexpr void SetFlag(T& FlagVar, const T AddFlag)
+template <typename T, typename = EnableTemplateIfInt<T>> constexpr void SetFlag(T& FlagVar, const T AddFlag)
 {
 	FlagVar |= AddFlag;
 }
 
-template <typename T, typename = EnableTemplateIfInt<T>> 
-constexpr void RemoveFlag(T& FlagVar, const T RemFlag)
+template <typename T, typename = EnableTemplateIfInt<T>> constexpr void RemoveFlag(T& FlagVar, const T RemFlag)
 {
 	FlagVar &= ~RemFlag;
 }
 
-template <typename T> 
-constexpr EnableIfEnum<T> operator|(T A, T B)
+template <typename T> constexpr EnableIfEnum<T> operator|(T A, T B)
 {
 	using U = std::underlying_type_t<T>;
 
 	return static_cast<T>(static_cast<U>(A) | static_cast<U>(B));
 }
 
-template <typename T> 
-constexpr EnableIfEnum<T> operator&(T A, T B)
+template <typename T> constexpr EnableIfEnum<T> operator&(T A, T B)
 {
 	using U = std::underlying_type_t<T>;
 
 	return static_cast<T>(static_cast<U>(A) & static_cast<U>(B));
 }
 
-template <typename T> 
-constexpr EnableIfEnum<T> operator^(T A, T B)
+template <typename T> constexpr EnableIfEnum<T> operator^(T A, T B)
 {
 	using U = std::underlying_type_t<T>;
 
 	return static_cast<T>(static_cast<U>(A) ^ static_cast<U>(B));
 }
 
-template <typename T> 
-constexpr EnableIfEnum<T> operator~(T A)
+template <typename T> constexpr EnableIfEnum<T> operator~(T A)
 {
 	using U = std::underlying_type_t<T>;
 
 	return static_cast<T>(~static_cast<U>(A));
 }
 
-template <typename T> 
-constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator|=(T& A, T B)
+template <typename T> constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator|=(T& A, T B)
 {
 	return A = A | B;
 }
 
-template <typename T> 
-constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator&=(T& A, T B)
+template <typename T> constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator&=(T& A, T B)
 {
 	return A = A & B;
 }
 
-template <typename T> 
-constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator^=(T& A, T B)
+template <typename T> constexpr std::enable_if_t<std::is_enum_v<T>, T&> operator^=(T& A, T B)
 {
 	return A = A ^ B;
 }
